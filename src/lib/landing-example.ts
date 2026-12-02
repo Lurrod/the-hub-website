@@ -10,6 +10,8 @@
  * pas de fiche, et « la ligne devient une fiche » aurait été faux.
  */
 
+import { construireForme, type MatchSource } from "@/lib/forme-recente-core";
+
 type Team = { name: string; logo: string };
 type Side = Team & { score: number };
 export type Bout = { top: Side; bottom: Side };
@@ -134,30 +136,25 @@ export const PLAYER = {
   deaths: 59,
   bestKills: 32,
   bestRating: 2.18,
+  acs: 232,
   /** Les cinq cartes de sa fiche, de la plus ancienne à la plus récente. */
   maps: [
-    { name: "Lotus", versus: "BL", rating: 1.08 },
-    { name: "Lotus", versus: "PuR", rating: 0.79 },
-    { name: "Summit", versus: "RLT", rating: 0.85 },
-    { name: "Summit", versus: "SA", rating: 1.22 },
-    { name: "Bind", versus: "JML", rating: 2.18 },
+    { name: "Lotus", versus: "BL", agent: "Vyse", rating: 1.08, k: 13, d: 12, a: 3, won: true },
+    { name: "Lotus", versus: "PuR", agent: "Vyse", rating: 0.79, k: 12, d: 14, a: 1, won: false },
+    { name: "Summit", versus: "RLT", agent: "Sage", rating: 0.85, k: 12, d: 14, a: 4, won: false },
+    { name: "Summit", versus: "SA", agent: "Jett", rating: 1.22, k: 14, d: 8, a: 0, won: true },
+    { name: "Bind", versus: "JML", agent: "Reyna", rating: 2.18, k: 32, d: 11, a: 5, won: true },
   ],
   agents: [
-    { name: "Vyse", pct: 40 },
-    { name: "Jett", pct: 20 },
-    { name: "Reyna", pct: 20 },
-    { name: "Sage", pct: 20 },
-  ],
-  records: [
-    { name: "Bind", won: 1, played: 1 },
-    { name: "Lotus", won: 1, played: 2 },
-    { name: "Summit", won: 1, played: 2 },
+    { agent: "Vyse", maps: 2, pct: 40 },
+    { agent: "Jett", maps: 1, pct: 20 },
+    { agent: "Reyna", maps: 1, pct: 20 },
+    { agent: "Sage", maps: 1, pct: 20 },
   ],
   profile: [
-    { label: "ACS moyen", value: "232" },
-    { label: "KAST", value: "73%" },
-    { label: "Duels d'entry gagnés", value: "64%" },
-    { label: "Tirs à la tête", value: "34%" },
+    { label: "KAST", pct: 73 },
+    { label: "Duels d'entry gagnés", pct: 64 },
+    { label: "Tirs à la tête", pct: 34 },
   ],
 } as const;
 
@@ -169,8 +166,36 @@ export const TEAM = {
     { pseudo: "GWIDOW", facts: "Joueur, Algérie" },
     { pseudo: "Blizz", facts: "Staff, France" },
   ],
-  /** Écart de rounds sur les douze dernières rencontres, dans l'ordre. */
-  form: [-5, 5, 6, 7, -6, -2, 2, -10, 9, 2, 6, -4],
-  formFrom: "29 août",
-  formTo: "7 novembre",
 } as const;
+
+/** Les douze dernières rencontres de l'équipe, de la plus récente à la plus ancienne. */
+const TEAM_MATCHES: readonly MatchSource[] = (
+  [
+    ["cmw7dozvs0drlhilry5e6nmqd", "2026-11-07T20:15:00Z", "X6", "x6", 9, 13],
+    ["cmw7dozsl0dr7hilraeknloom", "2026-11-07T18:15:00Z", "STS", "sts", 13, 7],
+    ["cmvxdgwlu08sihilry847vbmq", "2026-10-31T20:15:00Z", "BZL", "bzl", 14, 12],
+    ["cmvwubog705ruhilr36eyzxt5", "2026-10-31T18:15:00Z", "HooK", "hook", 13, 4],
+    ["cmvot0duq049yhilru3onp787", "2026-10-24T19:15:00Z", "RB", "rb", 3, 13],
+    ["cmvot0dy804achilrdtuby2er", "2026-10-24T17:15:00Z", "BH", "bh", 13, 11],
+    ["cmu8q6k9b00ephijxkty83sow", "2026-09-19T17:15:00Z", "ARK", "ark", 11, 13],
+    ["cmu8j0dj70013hi7g52qmpr4i", "2026-09-19T01:00:00Z", "NC", "nc", 20, 26],
+    ["cmu7dphee005lhi04gzh2u4lg", "2026-09-18T12:00:00Z", "SVV", null, 13, 6],
+    ["cmtyrzrwz01i9hixxpta3zgwv", "2026-09-12T17:15:00Z", "ARK", "ark", 13, 7],
+    ["cmtotww8o00bshiucqi9xr31m", "2026-09-05T17:15:00Z", "NC", "nc", 13, 8],
+    ["cmtevoo3g01ydhiwhrka7dqg6", "2026-08-29T19:15:00Z", "CG", "cg", 8, 13],
+  ] as const
+).map(([id, date, tag, logo, pour, contre]) => ({
+  id,
+  date: new Date(date),
+  teamAId: TEAM.id,
+  teamBId: tag,
+  scoreA: pour > contre ? 1 : 0,
+  scoreB: pour > contre ? 0 : 1,
+  winnerId: pour > contre ? TEAM.id : tag,
+  teamA: { tag: "HLT", logo: TEAM.logo },
+  teamB: { tag, logo: logo && `/landing/${logo}.webp` },
+  maps: [{ scoreA: pour, scoreB: contre }],
+}));
+
+/** Passée par la même fonction que la fiche équipe : même lecture, même calcul. */
+export const TEAM_FORM = construireForme(TEAM_MATCHES, TEAM.id);

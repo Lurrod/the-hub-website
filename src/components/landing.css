@@ -5,8 +5,11 @@
    utilitaire Tailwind. Plutôt que de répéter `.x, .x *` sur chaque classe, la
    racine rend taille et famille héritables d'un coup (0,1,0 contre 0,0,2) ;
    les classes déclarées ensuite, à spécificité égale, l'emportent par l'ordre. */
+/* `.ld-real` en est exclu : il enveloppe les vrais composants du site (frise,
+   anneau), qui doivent garder leurs tailles. `:where` pour que l'exclusion
+   n'ajoute aucune spécificité aux classes qui suivent. */
 .ld,
-.ld * {
+.ld :where(:not(.ld-real, .ld-real *)) {
   font-family: inherit;
   font-size: inherit;
 }
@@ -17,6 +20,13 @@
   /* Les photos inclinées dépassent de leur colonne ; `clip` et non `hidden`,
      qui créerait un conteneur de défilement et couperait `view()`. */
   overflow-x: clip;
+}
+
+/* Le tableau `sr-only` de la frise est en position absolue : sans conteneur
+   positionné ici, il échappait au rognage de `.ld` et élargissait la page à
+   500 px sur téléphone. */
+.ld-real {
+  position: relative;
 }
 
 /* --- Mise en page --- */
@@ -106,9 +116,18 @@
   font-size: 24px;
 }
 .ld-figure {
-  font-size: clamp(1.75rem, 3.4vw, 2.625rem);
+  font-size: clamp(2.75rem, 5.4vw, 4.5rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.ld-sub,
+.ld-sub-flat {
+  font-size: 18px;
+  font-weight: 600;
+}
+.ld-sub {
+  margin-top: 4rem;
 }
 
 /* --- L'action --- */
@@ -330,32 +349,70 @@ body:has(.ld) .nav-auth:hover {
 }
 
 /* --- Fiche, étapes, équipe --- */
-.ld-curve {
-  display: block;
-  width: 100%;
-  height: clamp(150px, 17vw, 250px);
+.ld-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
 }
-.ld-bar {
-  position: relative;
-  height: 6px;
-  border-radius: 3px;
+@media (min-width: 860px) {
+  .ld-figures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Une carte jouée : portrait à gauche sur téléphone, au-dessus en colonnes. */
+.ld-maps {
+  display: grid;
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+.ld-map {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+}
+.ld-map > img {
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  object-fit: cover;
   background: var(--card-hover);
 }
-.ld-bar > span {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  border-radius: 3px;
-  background: var(--text);
+.ld-map-body {
+  padding: 12px 16px 14px;
 }
-/* Repère des 50 %. */
-.ld-bar::after {
-  content: "";
+.ld-map-rating {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+@media (min-width: 860px) {
+  .ld-maps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ld-map {
+    grid-template-columns: none;
+    grid-template-rows: auto 1fr;
+  }
+  .ld-map > img {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+.ld-ring-value {
   position: absolute;
-  inset-block: -4px;
-  left: 50%;
-  width: 1px;
-  background: var(--text-muted);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 600;
 }
 .ld-step {
   display: grid;
