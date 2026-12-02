@@ -1,39 +1,26 @@
-import { DISCORD_INVITE } from "@/components/legal";
+import { FAQ, type LandingQuestion } from "@/lib/landing-faq";
 
-const FAQ: readonly { q: string; a: React.ReactNode }[] = [
-  { q: "C'est payant ?", a: "Non. Créer une fiche, une équipe ou une annonce est gratuit." },
-  {
-    q: "Faut-il un compte pour regarder ?",
-    a: "Non. Les fiches, les équipes, les matchs et les tournois sont publics.",
-  },
-  {
-    q: "D'où viennent mes stats ?",
-    a: "Des matchs importés sur le Hub. Si aucun des tiens n'y est encore, ta fiche s'affiche sans stats.",
-  },
-  {
-    q: "Mon Discord est-il visible ?",
-    a: "Oui par défaut, pour qu'une équipe puisse te joindre. Tu peux le masquer dans tes paramètres.",
-  },
-  {
-    q: "Puis-je faire retirer ma fiche ?",
-    a: (
-      <>
-        Oui.{" "}
-        <a
-          href={DISCORD_INVITE}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white underline underline-offset-4 hover:text-[var(--accent)]"
-        >
-          Écris-nous sur Discord
-        </a>{" "}
-        pour demander son retrait ou son anonymisation.
-      </>
-    ),
-  },
-];
+/** Réponse, avec son lien posé sur le libellé qu'elle contient. */
+function Answer({ answer, link }: Pick<LandingQuestion, "answer" | "link">) {
+  if (!link) return answer;
+  const [before, after] = answer.split(link.label);
+  return (
+    <>
+      {before}
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-white underline underline-offset-4 hover:text-[var(--accent)]"
+      >
+        {link.label}
+      </a>
+      {after}
+    </>
+  );
+}
 
-/** `<details>` natifs : la foire aux questions s'ouvre sans JavaScript. */
+/** `<details>` natifs, tous fermés : ils s'ouvrent sans JavaScript. */
 export default function LandingFaq() {
   return (
     <section aria-labelledby="ld-faq" className="ld-sec ld-wrap ld-two">
@@ -41,10 +28,10 @@ export default function LandingFaq() {
         Avant de te lancer.
       </h2>
       <div>
-        {FAQ.map((f, i) => (
-          <details key={f.q} className="ld-faq" open={i === 0}>
+        {FAQ.map((f) => (
+          <details key={f.question} className="ld-faq">
             <summary>
-              {f.q}
+              {f.question}
               <svg viewBox="0 0 18 18" className="h-[18px] w-[18px]" aria-hidden="true">
                 <path
                   d="M9 2v14M2 9h14"
@@ -55,7 +42,9 @@ export default function LandingFaq() {
                 />
               </svg>
             </summary>
-            <p className="max-w-[640px] pb-6 text-pretty text-[var(--text-muted)]">{f.a}</p>
+            <p className="max-w-[640px] pb-6 text-pretty text-[var(--text-muted)]">
+              <Answer answer={f.answer} link={f.link} />
+            </p>
           </details>
         ))}
       </div>

@@ -1,5 +1,7 @@
+import LandingLinks from "@/components/landing-links";
 import LandingLogo from "@/components/landing-logo";
 import { BRACKET, FOLLOWED_TEAM, PLAYER, TOURNAMENT, type Bout } from "@/lib/landing-example";
+import { fichePath } from "@/lib/slug";
 
 const { top, bottom } = BRACKET.final;
 const CHAMPION = top.score > bottom.score ? top.name : bottom.name;
@@ -7,23 +9,23 @@ const CHAMPION = top.score > bottom.score ? top.name : bottom.name;
 function BoutCard({ bout, final = false }: { bout: Bout; final?: boolean }) {
   const sides = [bout.top, bout.bottom];
   const bestScore = Math.max(bout.top.score, bout.bottom.score);
-  const followed = sides.some((s) => s.name === FOLLOWED_TEAM);
+  const hasFollowed = sides.some((s) => s.name === FOLLOWED_TEAM);
   return (
     <div
       className="ld-bout"
       data-final={final ? "" : undefined}
-      data-followed={followed ? "" : undefined}
+      data-followed={hasFollowed ? "" : undefined}
     >
       {sides.map((side) => {
         const won = side.score === bestScore;
-        const champion = won && side.name === CHAMPION;
+        const followed = side.name === FOLLOWED_TEAM;
         return (
           <div key={side.name} data-won={won ? "" : undefined}>
             <span className="flex min-w-0 items-center gap-2">
               <LandingLogo src={side.logo} size={20} />
               <span className="truncate">{side.name}</span>
             </span>
-            <span className={`ld-m ${champion ? "text-[var(--accent-2)]" : ""}`}>{side.score}</span>
+            <span className={`ld-m ${followed ? "text-[var(--accent-2)]" : ""}`}>{side.score}</span>
           </div>
         );
       })}
@@ -35,8 +37,8 @@ type Stroke = { d: string; tone: "idle" | "followed" | "champion" };
 
 const STROKES = {
   idle: "var(--border-strong)",
-  followed: "var(--text-muted)",
-  champion: "var(--accent)",
+  followed: "var(--accent)",
+  champion: "var(--text-muted)",
 } as const;
 
 /**
@@ -52,7 +54,7 @@ function Connectors({ paths }: { paths: readonly Stroke[] }) {
           d={p.d}
           fill="none"
           stroke={STROKES[p.tone]}
-          strokeWidth={p.tone === "champion" ? 2 : 1.5}
+          strokeWidth={p.tone === "idle" ? 1.5 : 2}
           vectorEffect="non-scaling-stroke"
         />
       ))}
@@ -114,9 +116,16 @@ export default function LandingBracket() {
         </div>
       </div>
       <p className="ld-t14 mt-5 text-pretty text-[var(--text-muted)]">
-        En orange, le parcours de {CHAMPION}. En clair, celui de {FOLLOWED_TEAM}, l&apos;équipe de{" "}
-        {PLAYER.pseudo}.
+        En orange, le parcours de {FOLLOWED_TEAM}, l&apos;équipe de {PLAYER.pseudo}, jusqu&apos;à la
+        demi-finale. En clair, celui de {CHAMPION}, qui remporte le tournoi.
       </p>
+      <LandingLinks
+        links={[
+          { label: "Voir ce tournoi", href: fichePath("tournois", TOURNAMENT.id, TOURNAMENT.name) },
+          { label: "Tous les tournois", href: "/tournois" },
+          { label: "Classements Premier", href: "/premier" },
+        ]}
+      />
     </section>
   );
 }

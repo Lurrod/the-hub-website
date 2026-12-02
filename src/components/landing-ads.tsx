@@ -1,3 +1,5 @@
+import LandingLinks from "@/components/landing-links";
+
 /**
  * Annonces génériques, à dessein : prêter une recherche d'équipe à un vrai
  * joueur serait faux dès qu'il en trouve une, et publié sans son accord.
@@ -34,6 +36,7 @@ export default function LandingAds() {
           Passe en LFT, ou publie un LFP pour ton équipe. Les annonces se filtrent par rôle, pays et
           âge.
         </p>
+        <LandingLinks links={[{ label: "Voir les annonces", href: "/lft" }]} />
       </div>
       <ul className="ld-ads">
         {ADS.map((a) => (

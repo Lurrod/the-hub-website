@@ -51,6 +51,7 @@ export const FOLLOWED_TEAM = TAURI.name;
 
 /** Quart de finale HL Tauri – Blue Lock, côté HL Tauri. */
 export const MATCH = {
+  id: "cmsurgnwr002ehixw2ushk0yr",
   /** `label` : le nom entier passe à la ligne à côté du score sur téléphone. */
   teamA: { ...TAURI, label: "HL Tauri", score: 13 },
   teamB: { ...BLUE_LOCK, score: 6 },
@@ -127,6 +128,7 @@ export const MATCH = {
 } as const;
 
 export const PLAYER = {
+  id: "cmsoo8wbs000phijllvtlt173",
   pseudo: "pAstek",
   facts: "Sentinelle, 21 ans, France.",
   teamName: TAURI.name,
@@ -134,6 +136,7 @@ export const PLAYER = {
   kills: 83,
   deaths: 59,
   bestKills: 32,
+  bestRating: 2.18,
   /** Les cinq cartes de sa fiche, de la plus ancienne à la plus récente. */
   maps: [
     { name: "Lotus", versus: "BL", rating: 1.08 },
@@ -163,6 +166,7 @@ export const PLAYER = {
 
 export const TEAM = {
   ...TAURI,
+  id: "cmsomw7c80005hijlp5gozhet",
   members: [
     { pseudo: "pAstek", facts: "Joueur, France" },
     { pseudo: "GWIDOW", facts: "Joueur, Algérie" },

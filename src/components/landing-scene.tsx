@@ -1,8 +1,8 @@
-import Link from "next/link";
 import AgentIcon from "@/components/agent-icon";
+import LandingLinks from "@/components/landing-links";
 import LandingLogo from "@/components/landing-logo";
 import { MATCH, PLAYER, TOURNAMENT } from "@/lib/landing-example";
-import { fichePath } from "@/lib/slug";
+import { fichePath, matchFicheName } from "@/lib/slug";
 
 type Line = (typeof MATCH.lines)[number];
 
@@ -29,7 +29,6 @@ function Screenshot() {
   const byScore = [...MATCH.lines].sort((a, b) => b.acs - a.acs);
   return (
     <div className="ld-shot">
-      <p className="mb-2.5 text-[var(--text-muted)]">La capture, dans un salon Discord</p>
       <div className="ld-shot-frame" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={MATCH.background} alt="" decoding="async" className="ld-shot-bg" />
@@ -48,6 +47,7 @@ function Screenshot() {
           ))}
         </div>
       </div>
+      <p className="ld-t14 text-[var(--text-muted)]">La capture postée</p>
     </div>
   );
 }
@@ -99,25 +99,34 @@ function Board() {
   );
 }
 
-/** Le même match deux fois : la capture qu'on oublie, puis le scoreboard. */
+/**
+ * Le même match deux fois : le scoreboard, et derrière lui la capture qu'il
+ * remplace. Le scoreboard vient en premier : c'est lui qu'on doit voir en
+ * arrivant, pas la photo floue.
+ */
 export default function LandingScene() {
   return (
-    <section
-      aria-label="Un match, de la capture au scoreboard"
-      className="ld-wrap pt-14 sm:pt-[4.5rem]"
-    >
-      <Screenshot />
-      <Board />
-      <p className="ld-t14 mt-6 text-[var(--text-muted)]">
-        Match joué le {MATCH.date},{" "}
-        <Link
-          href={fichePath("tournois", TOURNAMENT.id, TOURNAMENT.name)}
-          className="text-white underline underline-offset-4 transition-colors hover:text-[var(--accent)]"
-        >
-          {TOURNAMENT.name}
-        </Link>
-        .
+    <section aria-label="Un match, de la capture au scoreboard" className="ld-wrap pt-10 sm:pt-14">
+      <p className="ld-t14 mb-4 text-balance text-[var(--text-muted)]">
+        Exemple réel : {TOURNAMENT.name}, {MATCH.date}
       </p>
+      <div className="ld-scene">
+        <Board />
+        <Screenshot />
+      </div>
+      <p className="mt-6 max-w-[620px] text-pretty text-[var(--text-muted)]">
+        Sur la fiche de {PLAYER.pseudo}, il y a ce match, et aussi une carte à{" "}
+        <span className="ld-m text-white">{PLAYER.bestRating.toFixed(2)}</span> de rating.
+      </p>
+      <LandingLinks
+        links={[
+          {
+            label: "Voir ce match",
+            href: fichePath("matchs", MATCH.id, matchFicheName(MATCH.teamA.name, MATCH.teamB.name)),
+          },
+          { label: "Tous les matchs", href: "/matchs" },
+        ]}
+      />
     </section>
   );
 }

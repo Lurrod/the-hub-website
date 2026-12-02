@@ -4,10 +4,12 @@ import {
   matchJsonLd,
   playerJsonLd,
   serializeJsonLd,
+  faqJsonLd,
   siteJsonLd,
   teamJsonLd,
   tournamentJsonLd,
 } from "@/lib/structured-data";
+import { DISCORD_URL, X_URL } from "@/lib/site";
 
 describe("teamJsonLd", () => {
   it("décrit une SportsTeam avec une URL absolue", () => {
@@ -236,7 +238,27 @@ describe("itemListJsonLd", () => {
   });
 });
 
+describe("faqJsonLd", () => {
+  it("porte chaque question avec sa réponse en texte", () => {
+    const d = faqJsonLd([{ question: "C'est payant ?", answer: "Non." }]);
+    expect(d["@type"]).toBe("FAQPage");
+    expect(d.mainEntity).toEqual([
+      {
+        "@type": "Question",
+        name: "C'est payant ?",
+        acceptedAnswer: { "@type": "Answer", text: "Non." },
+      },
+    ]);
+  });
+});
+
 describe("siteJsonLd", () => {
+  it("rattache l'organisation à son logo et à ses réseaux", () => {
+    const org = siteJsonLd().publisher as Record<string, unknown>;
+    expect(String(org.logo)).toMatch(/^https?:\/\/.+\/logo\.png$/);
+    expect(org.sameAs).toEqual([DISCORD_URL, X_URL]);
+  });
+
   it("décrit un WebSite avec son éditeur", () => {
     const d = siteJsonLd();
     expect(d["@type"]).toBe("WebSite");

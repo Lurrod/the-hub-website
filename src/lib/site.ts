@@ -15,6 +15,10 @@ export const SITE_NAME = "The Hub";
  */
 export const SITE_ALT_NAME = "The Hub VRC";
 
+/** Comptes officiels : pied de page, contact et `sameAs` des données structurées. */
+export const DISCORD_URL = "https://discord.com/invite/XN5aXeMMB8";
+export const X_URL = "https://x.com/vrcmatchmaking";
+
 /**
  * Sections réservées : jamais indexées, jamais listées dans le sitemap.
  * Les pages de gestion vivent sous /equipes/<id>/gestion et

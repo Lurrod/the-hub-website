@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LandingSubmit from "@/components/landing-submit";
 
 export type LandingCtaProps = {
   isLoggedIn: boolean;
@@ -21,7 +22,7 @@ export default function LandingCta({ isLoggedIn, primaryHref, signInAction }: La
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <form action={signInAction} className="w-full sm:w-auto">
-        <button className="ld-cta">Créer ma fiche avec Discord</button>
+        <LandingSubmit />
       </form>
       <span className="text-[var(--text-muted)]">Gratuit, sans mot de passe.</span>
     </div>

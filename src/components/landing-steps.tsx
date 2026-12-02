@@ -1,3 +1,5 @@
+import LandingCta, { type LandingCtaProps } from "@/components/landing-cta";
+
 const STEPS = [
   { t: "Connecte Discord", d: "C'est ton compte. Aucun mot de passe à créer." },
   { t: "Complète ton profil", d: "Joueur, coach ou manager. Rôle, pays, réseaux." },
@@ -8,11 +10,11 @@ const STEPS = [
 ] as const;
 
 /** Le parcours d'inscription, tel que l'enchaîne `/onboarding`. */
-export default function LandingSteps() {
+export default function LandingSteps(props: LandingCtaProps) {
   return (
     <section aria-labelledby="ld-etapes" className="ld-sec ld-wrap">
       <h2 id="ld-etapes" className="ld-h2">
-        La tienne en trois étapes.
+        Ta fiche en trois étapes.
       </h2>
       <ol className="mt-10 border-b border-[var(--border)] sm:mt-[4.5rem]">
         {STEPS.map((s) => (
@@ -22,6 +24,9 @@ export default function LandingSteps() {
           </li>
         ))}
       </ol>
+      <div className="mt-10">
+        <LandingCta {...props} />
+      </div>
     </section>
   );
 }

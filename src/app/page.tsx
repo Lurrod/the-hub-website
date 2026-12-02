@@ -14,7 +14,8 @@ import LandingFeed from "@/components/landing-feed";
 import "@/components/landing.css";
 import { pageMetadata } from "@/lib/metadata";
 import JsonLdScript from "@/components/json-ld";
-import { siteJsonLd } from "@/lib/structured-data";
+import { faqJsonLd, siteJsonLd } from "@/lib/structured-data";
+import { FAQ } from "@/lib/landing-faq";
 
 // Titre absolu : « The Hub » seul ne posait aucun mot-clé sur la requête la
 // plus disputée, et le gabarit « %s · The Hub » doublerait la marque.
@@ -54,11 +55,12 @@ export default async function HomePage() {
   return (
     <main>
       <JsonLdScript data={siteJsonLd()} />
+      <JsonLdScript data={faqJsonLd(FAQ)} />
       <div className="ld">
         <LandingHero {...cta} />
         <LandingScene />
         <LandingPlayer />
-        <LandingSteps />
+        <LandingSteps {...cta} />
         <LandingTeam />
         <LandingBracket />
         <LandingAds />

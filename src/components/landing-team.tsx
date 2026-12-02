@@ -1,6 +1,8 @@
+import LandingLinks from "@/components/landing-links";
 import LandingLogo from "@/components/landing-logo";
 import { formBars, formRecord } from "@/lib/landing-core";
-import { PLAYER, TEAM } from "@/lib/landing-example";
+import { TEAM } from "@/lib/landing-example";
+import { fichePath } from "@/lib/slug";
 
 const BOX = { width: 120, height: 100, gap: 4 };
 
@@ -30,8 +32,8 @@ function Form() {
             y={b.y}
             width={b.width}
             height={b.height}
-            fill={b.win ? "var(--accent)" : "var(--text-subtle)"}
-            fillOpacity={b.win ? 1 : 0.7}
+            fill={b.win ? "var(--text)" : "var(--text-subtle)"}
+            fillOpacity={b.win ? 1 : 0.6}
           />
         ))}
         <line
@@ -60,8 +62,8 @@ export default function LandingTeam() {
           Ton équipe se gère entre vous.
         </h2>
         <p className="ld-lede">
-          Le capitaine invite, le joueur accepte. Rôles, départs et managers se règlent sur la page
-          de l&apos;équipe.
+          Le manager invite, le joueur accepte. Rôles et départs se règlent dans la gestion de
+          l&apos;équipe.
         </p>
       </div>
       <div>
@@ -75,18 +77,18 @@ export default function LandingTeam() {
               key={m.pseudo}
               className="flex items-center gap-4 border-t border-[var(--border)] py-[15px]"
             >
-              <span
-                className={`ld-t18 flex-1 font-semibold ${
-                  m.pseudo === PLAYER.pseudo ? "text-[var(--accent-2)]" : ""
-                }`}
-              >
-                {m.pseudo}
-              </span>
+              <span className="ld-t18 flex-1 font-semibold">{m.pseudo}</span>
               <span className="text-[var(--text-muted)]">{m.facts}</span>
             </li>
           ))}
         </ul>
         <Form />
+        <LandingLinks
+          links={[
+            { label: `Voir ${TEAM.name}`, href: fichePath("equipes", TEAM.id, TEAM.name) },
+            { label: "Toutes les équipes", href: "/equipes" },
+          ]}
+        />
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { curvePoints, formBars, formRecord } from "@/lib/landing-core";
+import { FAQ } from "@/lib/landing-faq";
 import { BRACKET, MATCH, PLAYER, TEAM, type Bout } from "@/lib/landing-example";
 
 const BOX = { width: 1200, height: 220, padding: 20, min: 0.6, max: 2.4 };
@@ -78,6 +79,10 @@ describe("exemple figé de la landing", () => {
     expect(avg.toFixed(2)).toBe(PLAYER.rating.toFixed(2));
   });
 
+  it("la meilleure carte citée est bien la plus haute de la courbe", () => {
+    expect(PLAYER.bestRating).toBe(Math.max(...PLAYER.maps.map((m) => m.rating)));
+  });
+
   it("le K/D se déduit des frags et des morts", () => {
     expect((PLAYER.kills / PLAYER.deaths).toFixed(2)).toBe("1.41");
   });
@@ -106,5 +111,12 @@ describe("exemple figé de la landing", () => {
     const quart = BRACKET.quarters.find((b) => b.top.name === MATCH.teamA.name);
     expect(quart?.top.score).toBe(MATCH.teamA.score);
     expect(quart?.bottom.score).toBe(MATCH.teamB.score);
+  });
+});
+
+describe("FAQ de la landing", () => {
+  it("place le libellé d'un lien dans le texte de sa réponse", () => {
+    // Le rendu découpe la réponse autour du libellé : absent, le lien sauterait.
+    for (const f of FAQ) if (f.link) expect(f.answer).toContain(f.link.label);
   });
 });

@@ -1,4 +1,4 @@
-import { SITE_ALT_NAME, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DISCORD_URL, SITE_ALT_NAME, SITE_NAME, SITE_URL, X_URL } from "@/lib/site";
 import { fichePath, matchFicheName } from "@/lib/slug";
 
 /**
@@ -86,6 +86,8 @@ export function siteJsonLd(): JsonLd {
       name: SITE_NAME,
       alternateName: SITE_ALT_NAME,
       url: SITE_URL,
+      logo: absolute("/logo.png"),
+      sameAs: [DISCORD_URL, X_URL],
     },
     potentialAction: {
       "@type": "SearchAction",
@@ -95,6 +97,19 @@ export function siteJsonLd(): JsonLd {
       },
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/** Foire aux questions de l'accueil, dans l'ordre où elle est affichée. */
+export function faqJsonLd(items: readonly { question: string; answer: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.question,
+      acceptedAnswer: { "@type": "Answer", text: i.answer },
+    })),
   };
 }
 

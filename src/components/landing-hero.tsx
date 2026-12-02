@@ -11,7 +11,7 @@ export default function LandingHero(props: LandingCtaProps) {
   return (
     <section className="relative isolate">
       <div className="ld-grain" aria-hidden="true" />
-      <div className="ld-wrap pt-12 sm:pt-[4.5rem]">
+      <div className="ld-wrap pt-10 sm:pt-14">
         <p className="ld-sign text-[var(--text-muted)]">Fait par des gens du T3, pour le T3</p>
         <h1 className="ld-display mt-5 max-w-[1000px]">
           Tes matchs méritent mieux qu&apos;un screenshot.

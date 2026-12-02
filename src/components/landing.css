@@ -55,7 +55,9 @@
   text-wrap: balance;
 }
 .ld-display {
-  font-size: clamp(2.625rem, 7vw, 5.75rem);
+  /* Deux lignes dès 768 px, trois à 360 : au-delà de ces bornes, le dernier mot
+     du titre retombait seul. */
+  font-size: clamp(2.25rem, 1.1rem + 5.9vw, 5rem);
 }
 .ld-h2 {
   font-size: clamp(2.125rem, 5vw, 4rem);
@@ -126,6 +128,39 @@
 .ld-cta:hover {
   background: var(--accent-hover);
 }
+.ld-cta:active {
+  transform: scale(0.97);
+}
+.ld-cta:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.ld-link {
+  display: inline-block;
+  padding-block: 4px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 5px;
+  transition:
+    color var(--hover-fast) var(--ease),
+    text-decoration-color var(--hover-fast) var(--ease);
+}
+.ld-link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+/* Sur l'accueil, la page a sa propre action : la connexion de la barre passe
+   en contour. `:has` la borne à cette page, la barre étant commune au site. */
+body:has(.ld) .nav-auth {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+body:has(.ld) .nav-auth:hover {
+  border-color: var(--accent);
+}
 @media (max-width: 639px) {
   .ld-cta {
     width: 100%;
@@ -146,15 +181,25 @@
 }
 
 /* --- La capture et le scoreboard --- */
-.ld-shot {
+.ld-scene {
   position: relative;
-  width: 94%;
-  transform: rotate(-4deg);
+}
+.ld-shot {
+  width: 62%;
+  max-width: 360px;
+  margin-top: -3rem;
+  margin-left: auto;
+  transform: rotate(4deg);
+}
+.ld-shot > p {
+  margin-top: 10px;
 }
 .ld-shot-frame {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 10;
+  /* Le texte de la capture suit son cadre, pas la largeur de l'écran. */
+  container-type: inline-size;
   border-radius: var(--r-lg);
   background: var(--surface);
 }
@@ -172,7 +217,7 @@
   inset: 11% 9%;
   transform: perspective(900px) rotateY(9deg) rotateX(3deg);
   filter: blur(1.7px);
-  font-size: clamp(10px, 1.25vw, 17px);
+  font-size: 2.7cqi;
   line-height: 2.05;
   color: var(--text);
 }
@@ -191,7 +236,7 @@
 }
 .ld-board {
   position: relative;
-  margin-top: -4rem;
+  z-index: 1;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-xl);
@@ -199,14 +244,17 @@
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
 }
 @media (min-width: 860px) {
-  .ld-shot {
-    width: 58%;
-    margin-left: 2%;
-  }
   .ld-board {
-    width: 74%;
-    margin-top: -210px;
-    margin-left: auto;
+    width: 76%;
+  }
+  .ld-shot {
+    position: absolute;
+    top: 8%;
+    right: 0;
+    width: 40%;
+    max-width: none;
+    margin-top: 0;
+    text-align: right;
   }
 }
 
@@ -263,17 +311,12 @@
   }
 }
 
-/* Au défilement, la capture se redresse et s'efface pendant que le scoreboard
-   prend sa place. Sans `view()`, l'état de repos se lit très bien seul. */
+/* Au défilement, la capture se redresse et s'efface derrière le scoreboard.
+   Sans `view()`, l'état de repos se lit très bien seul. */
 @keyframes ld-shot-out {
   to {
     opacity: 0.25;
-    transform: rotate(0deg) translateY(-24px) scale(0.97);
-  }
-}
-@keyframes ld-board-in {
-  from {
-    transform: translateY(90px);
+    transform: rotate(0deg) translateX(-24px) scale(0.97);
   }
 }
 @supports (animation-timeline: view()) {
@@ -282,11 +325,6 @@
       animation: ld-shot-out linear forwards;
       animation-timeline: view();
       animation-range: cover 45% cover 90%;
-    }
-    .ld-board {
-      animation: ld-board-in linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
     }
   }
 }
@@ -308,7 +346,7 @@
   inset-block: 0;
   left: 0;
   border-radius: 3px;
-  background: var(--accent);
+  background: var(--text);
 }
 /* Repère des 50 %. */
 .ld-bar::after {
@@ -368,10 +406,10 @@
   color: var(--text);
 }
 .ld-bout[data-followed] {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
 }
 .ld-bout[data-final] {
-  border-color: var(--accent);
+  border-color: var(--text-muted);
   font-size: 17px;
 }
 .ld-bout[data-final] > div {
@@ -389,7 +427,7 @@
   border-top: 1px solid var(--border);
 }
 .ld-ads > li:first-child {
-  background: var(--accent-soft);
+  background: var(--card-hover);
 }
 .ld-ad-slot {
   width: 44px;
@@ -397,9 +435,6 @@
   flex: none;
   border: 1px dashed var(--text-subtle);
   border-radius: var(--r-md);
-}
-.ld-ads > li:first-child .ld-ad-slot {
-  border-color: var(--accent);
 }
 
 /* --- FAQ --- */
@@ -418,6 +453,7 @@
   list-style: none;
   font-size: 18px;
   font-weight: 600;
+  text-wrap: balance;
 }
 .ld-faq > summary::-webkit-details-marker {
   display: none;
@@ -433,6 +469,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ld-cta,
+  .ld-link,
   .ld-faq > summary > svg {
     transition: none;
   }
