@@ -10,8 +10,7 @@ import { test, expect } from "@playwright/test";
  */
 test("l'entrée de navigation mène à la page Premier", async ({ page }) => {
   await page.goto("/");
-  // Scopé à l'en-tête : la carte du hero est elle aussi une `navigation`, et
-  // porte son propre lien « Premier ».
+  // Scopé à l'en-tête : l'accueil porte d'autres liens que ceux de la barre.
   await page
     .locator("header")
     .getByRole("navigation")
