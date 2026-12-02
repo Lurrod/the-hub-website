@@ -50,6 +50,19 @@ for (const { width, height } of [
   });
 }
 
+// La fiche se parcourait en deux écrans : on perdait les chiffres en regardant
+// les cartes. Barre de navigation comprise, elle tient dans un seul.
+test("la fiche tient dans un écran de 1440 × 900", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const fiche = page.getByRole("region", { name: "La ligne devient une fiche." });
+  const hauteur = await fiche.evaluate((s) => {
+    const titre = s.querySelector("h2")!.getBoundingClientRect();
+    return s.getBoundingClientRect().bottom - titre.top;
+  });
+  expect(hauteur).toBeLessThanOrEqual(900 - 48);
+});
+
 // La page ne menait qu'à un tournoi : un curieux qui ne veut pas s'inscrire
 // était bloqué, surtout sur téléphone où le menu est dans le tiroir.
 test("chaque section ouvre sur le site", async ({ page }) => {

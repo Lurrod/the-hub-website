@@ -41,35 +41,48 @@ function Figures() {
   );
 }
 
+/** Rating qui remplit la jauge d'une ligne : un peu au-dessus du meilleur affiché. */
+const FULL_RATING = 2.4;
+
 /**
- * Une carte jouée. Remplace la courbe de rating : cinq points reliés ne
- * disaient ni sur quoi, ni avec quel agent, ni si c'était gagné.
+ * Une carte jouée, sur une ligne. Remplace la courbe de rating : cinq points
+ * reliés ne disaient ni sur quoi, ni avec quel agent, ni si c'était gagné.
  */
-function MapCard({ map }: { map: PlayedMap }) {
+function MapRow({ map }: { map: PlayedMap }) {
   const best = map.rating === PLAYER.bestRating;
   return (
     <li className="ld-map">
-      {/* Décoratif : l'agent est nommé dessous. */}
+      {/* Décoratif : l'agent est nommé à côté. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={agentIconUrl(map.agent)} alt="" loading="lazy" decoding="async" />
-      <div className="ld-map-body">
-        <p className={`ld-m ld-map-rating ${best ? "text-[var(--accent)]" : ""}`}>
-          {map.rating.toFixed(2)}
-        </p>
-        <p className="font-semibold">
+      <div className="min-w-0">
+        <p className="truncate font-semibold">
           {map.name} <span className="font-normal text-[var(--text-muted)]">vs {map.versus}</span>
         </p>
-        <p className="ld-t14 text-[var(--text-muted)]">
+        <p className="ld-t14 truncate text-[var(--text-muted)]">
           {map.agent}, <span className="ld-m">{`${map.k}/${map.d}/${map.a}`}</span>
         </p>
-        {/* Le mot porte le résultat, la couleur ne fait que l'appuyer. */}
-        <p
-          className={`ld-t14 font-semibold ${
-            map.won ? "text-[var(--success)]" : "text-[var(--destructive)]"
-          }`}
-        >
-          {map.won ? "Victoire" : "Défaite"}
-        </p>
+      </div>
+      {/* Le mot porte le résultat, la couleur ne fait que l'appuyer. */}
+      <p
+        className={`ld-t14 font-semibold ${
+          map.won ? "text-[var(--success)]" : "text-[var(--destructive)]"
+        }`}
+      >
+        {map.won ? "Victoire" : "Défaite"}
+      </p>
+      <div className="ld-map-rating">
+        <span className={`ld-m ld-t24 font-semibold ${best ? "text-[var(--accent)]" : ""}`}>
+          {map.rating.toFixed(2)}
+        </span>
+        <span className="ld-map-bar" aria-hidden="true">
+          <span
+            style={{
+              width: `${(map.rating / FULL_RATING) * 100}%`,
+              background: best ? "var(--accent)" : "var(--text)",
+            }}
+          />
+        </span>
       </div>
     </li>
   );
@@ -88,8 +101,8 @@ function Ring({ label, pct }: { label: string; pct: number }) {
     strokeWidth: RING.width,
   };
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <div className="relative w-full max-w-[148px]">
+    <div className="flex flex-col items-center gap-2 text-center">
+      <div className="relative w-full max-w-[104px]">
         <svg viewBox={`0 0 ${RING.size} ${RING.size}`} className="block w-full" aria-hidden="true">
           <circle {...circle} stroke="var(--card-hover)" />
           <circle
@@ -133,27 +146,30 @@ export default function LandingPlayer() {
         <Figures />
       </div>
 
-      <h3 className="ld-sub">Ses cinq dernières cartes</h3>
-      <ul className="ld-maps">
-        {PLAYER.maps.map((m) => (
-          <MapCard key={`${m.name}-${m.versus}`} map={m} />
-        ))}
-      </ul>
-
-      <div className="ld-charts">
-        <div>
-          <h3 className="ld-sub">Agents joués</h3>
-          {/* `ld-real` : le vrai composant de la fiche joueur, à sa taille réelle. */}
-          <div className="ld-real mt-6">
-            <AgentDonut agents={[...PLAYER.agents]} totalMaps={PLAYER.maps.length} />
-          </div>
-        </div>
-        <div>
-          <h3 className="ld-sub">Profil de jeu</h3>
-          <div className="ld-rings">
-            {PLAYER.profile.map((p) => (
-              <Ring key={p.label} label={p.label} pct={p.pct} />
+      <div className="ld-fiche">
+        <div className="flex flex-col">
+          <h3 className="ld-sub">Ses cinq dernières cartes</h3>
+          <ul className="ld-maps">
+            {PLAYER.maps.map((m) => (
+              <MapRow key={`${m.name}-${m.versus}`} map={m} />
             ))}
+          </ul>
+        </div>
+        <div className="ld-charts">
+          <div>
+            <h3 className="ld-sub">Agents joués</h3>
+            {/* `ld-real` : le vrai composant de la fiche joueur, à sa taille réelle. */}
+            <div className="ld-real mt-4">
+              <AgentDonut agents={[...PLAYER.agents]} totalMaps={PLAYER.maps.length} />
+            </div>
+          </div>
+          <div>
+            <h3 className="ld-sub">Profil de jeu</h3>
+            <div className="ld-rings">
+              {PLAYER.profile.map((p) => (
+                <Ring key={p.label} label={p.label} pct={p.pct} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
