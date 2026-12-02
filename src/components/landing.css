@@ -72,16 +72,15 @@
 .ld-h2 {
   font-size: clamp(2.125rem, 5vw, 4rem);
 }
-.ld-two .ld-h2 {
+.ld-two .ld-h2,
+.ld-head .ld-h2 {
   font-size: clamp(2.125rem, 4.2vw, 3.375rem);
 }
 .ld-h3 {
   font-size: clamp(1.75rem, 4vw, 3.25rem);
 }
 .ld-name {
-  font-size: clamp(4.5rem, 14vw, 11.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.05em;
+  font-size: clamp(2.25rem, 3.4vw, 2.75rem);
 }
 .ld-team {
   font-size: 2rem;
@@ -116,18 +115,15 @@
   font-size: 24px;
 }
 .ld-figure {
-  font-size: clamp(2.75rem, 5.4vw, 4.5rem);
+  font-size: clamp(2.25rem, 3.4vw, 2.75rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.05em;
 }
-.ld-sub,
-.ld-sub-flat {
+.ld-sub {
+  margin-top: 3rem;
   font-size: 18px;
   font-weight: 600;
-}
-.ld-sub {
-  margin-top: 4rem;
 }
 
 /* --- L'action --- */
@@ -349,17 +345,40 @@ body:has(.ld) .nav-auth:hover {
 }
 
 /* --- Fiche, étapes, équipe --- */
+.ld-head {
+  display: grid;
+  gap: 1.25rem;
+}
+.ld-head .ld-lede {
+  margin-top: 0;
+}
+.ld-ident {
+  display: grid;
+  gap: 2rem;
+  margin-top: 3rem;
+  padding-block: 2rem;
+  border-block: 1px solid var(--border);
+}
 .ld-figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem 1.5rem;
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
+  gap: 1.5rem;
 }
-@media (min-width: 860px) {
+@media (min-width: 640px) {
   .ld-figures {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .ld-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4rem;
+    align-items: end;
+  }
+  .ld-ident {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 3rem;
+    align-items: center;
   }
 }
 
@@ -393,7 +412,7 @@ body:has(.ld) .nav-auth:hover {
   line-height: 1.2;
   letter-spacing: -0.04em;
 }
-@media (min-width: 860px) {
+@media (min-width: 768px) {
   .ld-maps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -403,7 +422,36 @@ body:has(.ld) .nav-auth:hover {
   }
   .ld-map > img {
     height: auto;
-    aspect-ratio: 1;
+    min-height: 0;
+    aspect-ratio: 5 / 4;
+    object-position: 50% 20%;
+  }
+}
+.ld-charts {
+  display: grid;
+  gap: 0 4rem;
+}
+.ld-charts .ld-real {
+  max-width: 540px;
+}
+.ld-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .ld-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ld-charts > div {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Les jauges se centrent sur la hauteur de l'anneau, plus grand qu'elles. */
+  .ld-rings {
+    flex: 1;
+    align-content: center;
   }
 }
 .ld-ring-value {

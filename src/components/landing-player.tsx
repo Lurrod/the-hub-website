@@ -112,20 +112,26 @@ function Ring({ label, pct }: { label: string; pct: number }) {
 export default function LandingPlayer() {
   return (
     <section aria-labelledby="ld-fiche" className="ld-sec ld-wrap">
-      <h2 id="ld-fiche" className="ld-h2">
-        La ligne devient une fiche.
-      </h2>
-      <p className="ld-lede">
-        Agents, cartes, rating, équipe : ce match et tous les autres, au même endroit, avec un lien
-        à envoyer.
-      </p>
+      <div className="ld-head">
+        <h2 id="ld-fiche" className="ld-h2">
+          La ligne devient une fiche.
+        </h2>
+        <p className="ld-lede">
+          Agents, cartes, rating, équipe : ce match et tous les autres, au même endroit, avec un
+          lien à envoyer.
+        </p>
+      </div>
 
-      <p className="ld-name mt-12 sm:mt-20">{PLAYER.pseudo}</p>
-      <p className="mt-5 text-[var(--text-muted)]">
-        {PLAYER.facts} Joue pour <span className="font-semibold text-white">{PLAYER.teamName}</span>
-        .
-      </p>
-      <Figures />
+      {/* Le pseudo tient la ligne des chiffres : à 188 px il prenait un écran à
+          lui seul et repoussait les stats qu'il annonce. */}
+      <div className="ld-ident">
+        <div>
+          <p className="ld-name">{PLAYER.pseudo}</p>
+          <p className="ld-t14 mt-2 text-[var(--text-muted)]">{PLAYER.facts}</p>
+          <p className="ld-t14 font-semibold">{PLAYER.teamName}</p>
+        </div>
+        <Figures />
+      </div>
 
       <h3 className="ld-sub">Ses cinq dernières cartes</h3>
       <ul className="ld-maps">
@@ -134,17 +140,17 @@ export default function LandingPlayer() {
         ))}
       </ul>
 
-      <div className="ld-two mt-16">
+      <div className="ld-charts">
         <div>
-          <h3 className="ld-sub-flat">Agents joués</h3>
+          <h3 className="ld-sub">Agents joués</h3>
           {/* `ld-real` : le vrai composant de la fiche joueur, à sa taille réelle. */}
           <div className="ld-real mt-6">
-            <AgentDonut agents={[...PLAYER.agents]} totalMaps={PLAYER.maps.length} stacked />
+            <AgentDonut agents={[...PLAYER.agents]} totalMaps={PLAYER.maps.length} />
           </div>
         </div>
         <div>
-          <h3 className="ld-sub-flat">Profil de jeu</h3>
-          <div className="mt-6 grid grid-cols-3 gap-4 sm:gap-8">
+          <h3 className="ld-sub">Profil de jeu</h3>
+          <div className="ld-rings">
             {PLAYER.profile.map((p) => (
               <Ring key={p.label} label={p.label} pct={p.pct} />
             ))}

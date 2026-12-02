@@ -129,7 +129,7 @@ export const MATCH = {
 export const PLAYER = {
   id: "cmsoo8wbs000phijllvtlt173",
   pseudo: "pAstek",
-  facts: "Sentinelle, 21 ans, France.",
+  facts: "Sentinelle, 21 ans, France",
   teamName: TAURI.name,
   rating: 1.22,
   kills: 83,
