@@ -405,11 +405,10 @@ body:has(.ld) .nav-auth:hover {
   font-weight: 600;
   color: var(--text);
 }
-.ld-bout[data-followed] {
+.ld-bout[data-champion] {
   border-color: var(--accent);
 }
 .ld-bout[data-final] {
-  border-color: var(--text-muted);
   font-size: 17px;
 }
 .ld-bout[data-final] > div {

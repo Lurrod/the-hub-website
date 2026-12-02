@@ -46,9 +46,6 @@ export const BRACKET = {
   final: bout(LYOST, 2, PUR, 0),
 } as const;
 
-/** Équipe dont le parcours est suivi en clair dans le bracket. */
-export const FOLLOWED_TEAM = TAURI.name;
-
 /** Quart de finale HL Tauri – Blue Lock, côté HL Tauri. */
 export const MATCH = {
   id: "cmsurgnwr002ehixw2ushk0yr",
