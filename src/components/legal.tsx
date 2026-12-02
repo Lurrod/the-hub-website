@@ -1,3 +1,4 @@
+import { DISCORD_URL } from "@/lib/site";
 import type { ReactNode } from "react";
 
 /**
@@ -20,7 +21,7 @@ export const LEGAL_UPDATED = {
 export type LegalDocument = keyof typeof LEGAL_UPDATED;
 
 /** Canal de contact unique de l'éditeur (mentions légales, RGPD, signalements). */
-export const DISCORD_INVITE = "https://discord.com/invite/XN5aXeMMB8";
+export const DISCORD_INVITE = DISCORD_URL;
 
 export function ContactDiscord({ label = "le serveur Discord de The Hub" }: { label?: string }) {
   return (

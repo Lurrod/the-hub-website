@@ -1,0 +1,593 @@
+/* La page d'accueil. Feuille à consommateur unique, importée par
+   `src/app/page.tsx` (DESIGN.md §6.3).
+
+   Hors @layer : le plafond global de 12/16 px l'est aussi et battrait un
+   utilitaire Tailwind. Plutôt que de répéter `.x, .x *` sur chaque classe, la
+   racine rend taille et famille héritables d'un coup (0,1,0 contre 0,0,2) ;
+   les classes déclarées ensuite, à spécificité égale, l'emportent par l'ordre. */
+/* `.ld-real` en est exclu : il enveloppe les vrais composants du site (frise,
+   anneau), qui doivent garder leurs tailles. `:where` pour que l'exclusion
+   n'ajoute aucune spécificité aux classes qui suivent. */
+.ld,
+.ld :where(:not(.ld-real, .ld-real *)) {
+  font-family: inherit;
+  font-size: inherit;
+}
+.ld {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  /* Les photos inclinées dépassent de leur colonne ; `clip` et non `hidden`,
+     qui créerait un conteneur de défilement et couperait `view()`. */
+  overflow-x: clip;
+}
+
+/* Le tableau `sr-only` de la frise est en position absolue : sans conteneur
+   positionné ici, il échappait au rognage de `.ld` et élargissait la page à
+   500 px sur téléphone. */
+.ld-real {
+  position: relative;
+}
+
+/* --- Mise en page --- */
+.ld-wrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.ld-sec {
+  padding-top: clamp(6rem, 12vw, 11rem);
+}
+.ld-two {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 860px) {
+  .ld-two {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4.5rem;
+  }
+}
+
+/* --- Typographie --- */
+.ld-display,
+.ld-h2,
+.ld-h3,
+.ld-name,
+.ld-team {
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.ld-display {
+  /* Deux lignes dès 768 px, trois à 360 : au-delà de ces bornes, le dernier mot
+     du titre retombait seul. */
+  font-size: clamp(2.25rem, 1.1rem + 5.9vw, 5rem);
+}
+.ld-h2 {
+  font-size: clamp(2.125rem, 5vw, 4rem);
+}
+.ld-two .ld-h2 {
+  font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+}
+.ld-head .ld-h2 {
+  font-size: clamp(2.125rem, 3.4vw, 2.75rem);
+}
+.ld-h3 {
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+}
+.ld-name {
+  font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+}
+.ld-team {
+  font-size: 2rem;
+}
+.ld-hero-lede {
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+}
+.ld-lede {
+  margin-top: 1.25rem;
+  max-width: 520px;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+.ld-sign {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+}
+.ld-m {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.ld-t14 {
+  font-size: 14px;
+}
+.ld-t18 {
+  font-size: 18px;
+}
+.ld-t24 {
+  font-size: 24px;
+}
+.ld-figure {
+  font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.ld-sub {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* --- L'action --- */
+.ld-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  padding: 14px 26px;
+  font-weight: 700;
+  color: var(--accent-foreground);
+  transition:
+    background-color var(--hover-fast) var(--ease),
+    transform 120ms var(--ease);
+}
+.ld-cta:hover {
+  background: var(--accent-hover);
+}
+.ld-cta:active {
+  transform: scale(0.97);
+}
+.ld-cta:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.ld-link {
+  display: inline-block;
+  padding-block: 4px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 5px;
+  transition:
+    color var(--hover-fast) var(--ease),
+    text-decoration-color var(--hover-fast) var(--ease);
+}
+.ld-link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+/* Sur l'accueil, la page a sa propre action : la connexion de la barre passe
+   en contour. `:has` la borne à cette page, la barre étant commune au site. */
+body:has(.ld) .nav-auth {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+body:has(.ld) .nav-auth:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 639px) {
+  .ld-cta {
+    width: 100%;
+  }
+}
+
+/* Grain du hero : casse l'aplat sans se voir. Le masque l'éteint vers le bas :
+   coupé net, il dessinait une marche de gris sous le bouton. */
+.ld-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.038;
+  mix-blend-mode: overlay;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- La capture et le scoreboard --- */
+.ld-scene {
+  position: relative;
+}
+.ld-shot {
+  width: 62%;
+  max-width: 360px;
+  margin-top: -3rem;
+  margin-left: auto;
+  transform: rotate(4deg);
+}
+.ld-shot > p {
+  margin-top: 10px;
+}
+.ld-shot-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  /* Le texte de la capture suit son cadre, pas la largeur de l'écran. */
+  container-type: inline-size;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.ld-shot-bg {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  max-width: none;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(5px) saturate(0.55) brightness(0.55);
+}
+.ld-shot-screen {
+  position: absolute;
+  inset: 11% 9%;
+  transform: perspective(900px) rotateY(9deg) rotateX(3deg);
+  filter: blur(1.7px);
+  font-size: 2.7cqi;
+  line-height: 2.05;
+  color: var(--text);
+}
+.ld-shot-score {
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 2.4em;
+  line-height: 1.2;
+}
+.ld-shot-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  padding-inline: 12px;
+  background: rgba(155, 190, 180, 0.24);
+}
+.ld-board {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+@media (min-width: 860px) {
+  .ld-board {
+    width: 76%;
+  }
+  .ld-shot {
+    position: absolute;
+    top: 8%;
+    right: 0;
+    width: 40%;
+    max-width: none;
+    margin-top: 0;
+    text-align: right;
+  }
+}
+
+.ld-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ld-table th,
+.ld-table td {
+  padding: 11px 0 11px 8px;
+  text-align: right;
+  font-size: 14px;
+}
+.ld-table thead th {
+  padding-top: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.ld-table tbody th,
+.ld-table tbody td {
+  border-top: 1px solid var(--border);
+}
+.ld-table tbody th {
+  font-weight: 500;
+}
+.ld-table th:first-child {
+  padding-left: 20px;
+  text-align: left;
+}
+.ld-table tr[data-me] > * {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+@media (max-width: 859px) {
+  .ld-wide {
+    display: none;
+  }
+  /* La dernière colonne visible n'est pas la dernière du DOM. */
+  .ld-table th:nth-child(4),
+  .ld-table td:nth-child(4) {
+    padding-right: 20px;
+  }
+}
+@media (min-width: 860px) {
+  .ld-table th,
+  .ld-table td {
+    padding-left: 12px;
+    font-size: 15px;
+  }
+  .ld-table th:last-child,
+  .ld-table td:last-child {
+    padding-right: 20px;
+  }
+}
+
+/* Au défilement, la capture se redresse et s'efface derrière le scoreboard.
+   Sans `view()`, l'état de repos se lit très bien seul. */
+@keyframes ld-shot-out {
+  to {
+    opacity: 0.25;
+    transform: rotate(0deg) translateX(-24px) scale(0.97);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ld-shot {
+      animation: ld-shot-out linear forwards;
+      animation-timeline: view();
+      animation-range: cover 45% cover 90%;
+    }
+  }
+}
+
+/* --- Fiche, étapes, équipe --- */
+.ld-head {
+  display: grid;
+  gap: 1rem;
+}
+.ld-head .ld-lede {
+  margin-top: 0;
+}
+.ld-ident {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--border);
+}
+.ld-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .ld-figures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .ld-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3.5rem;
+    align-items: end;
+  }
+  .ld-ident {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 3rem;
+    align-items: center;
+  }
+}
+
+/* La fiche : les cartes à gauche, l'anneau et les jauges à droite. */
+.ld-fiche {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.75rem;
+}
+/* Une carte jouée, sur une ligne. */
+.ld-maps {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  margin-top: 1rem;
+}
+.ld-map {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  overflow: hidden;
+  padding-right: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  line-height: 1.35;
+}
+.ld-map > img {
+  width: 56px;
+  height: 100%;
+  min-height: 60px;
+  object-fit: cover;
+  background: var(--card-hover);
+}
+.ld-map-rating {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.ld-map-bar {
+  display: none;
+  width: 110px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--card-hover);
+}
+.ld-map-bar > span {
+  display: block;
+  height: 100%;
+}
+@media (min-width: 640px) {
+  .ld-map-bar {
+    display: block;
+  }
+}
+.ld-charts {
+  display: grid;
+  gap: 1.75rem;
+}
+.ld-charts .ld-real svg {
+  max-width: 176px;
+}
+/* Le SVG est réduit aux deux tiers : 17 unités y font 11 px, le plancher. */
+.ld-charts .ld-real svg .n-11 {
+  font-size: 17px;
+}
+.ld-rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ld-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  .ld-fiche {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3.5rem;
+  }
+}
+.ld-ring-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+}
+.ld-step {
+  display: grid;
+  gap: 10px;
+  padding-block: 26px;
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 860px) {
+  .ld-step {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 40px;
+    align-items: baseline;
+    padding-block: 34px;
+  }
+}
+
+/* --- Bracket --- */
+.ld-bracket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr);
+  min-width: 820px;
+  height: 440px;
+}
+.ld-round {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 14px;
+}
+.ld-bout {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  font-size: 14px;
+}
+.ld-bout > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  color: var(--text-muted);
+}
+.ld-bout > div + div {
+  border-top: 1px solid var(--border);
+}
+.ld-bout > div[data-won] {
+  font-weight: 600;
+  color: var(--text);
+}
+.ld-bout[data-champion] {
+  border-color: var(--accent);
+}
+.ld-bout[data-final] {
+  font-size: 17px;
+}
+.ld-bout[data-final] > div {
+  padding: 14px 18px;
+}
+
+/* --- Annonces --- */
+.ld-ads {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+.ld-ads > li + li {
+  border-top: 1px solid var(--border);
+}
+.ld-ads > li:first-child {
+  background: var(--card-hover);
+}
+.ld-ad-slot {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px dashed var(--text-subtle);
+  border-radius: var(--r-md);
+}
+
+/* --- FAQ --- */
+.ld-faq {
+  border-top: 1px solid var(--border);
+}
+.ld-faq:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.ld-faq > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 22px;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ld-faq > summary::-webkit-details-marker {
+  display: none;
+}
+.ld-faq > summary > svg {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-faq[open] > summary > svg {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-cta,
+  .ld-link,
+  .ld-faq > summary > svg {
+    transition: none;
+  }
+}

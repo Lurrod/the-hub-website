@@ -1,10 +1,11 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { DiscordIcon, XIcon } from "@/components/icons";
+import { DISCORD_URL, X_URL } from "@/lib/site";
 
 const SOCIALS = [
-  { label: "Discord", href: "https://discord.com/invite/XN5aXeMMB8", Icon: DiscordIcon },
-  { label: "Twitter / X", href: "https://x.com/vrcmatchmaking", Icon: XIcon },
+  { label: "Discord", href: DISCORD_URL, Icon: DiscordIcon },
+  { label: "Twitter / X", href: X_URL, Icon: XIcon },
 ];
 
 const LEGAL = [
